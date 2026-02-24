@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A–Z Ocean Index</title>
+  <style>
+    :root{
+      --ink: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.70);
+      --line: rgba(255,255,255,.18);
+      --glass: rgba(10, 24, 44, .38);
+      --glass2: rgba(10, 24, 44, .22);
+      --accent: #58d5ff;
+      --radius: 18px;
+      --ease: cubic-bezier(.2,.8,.2,1);
+    }
+
+    *{ box-sizing: border-box; }
+    html, body{ height:100%; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Inter, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      overflow:hidden;
+      background:
+        radial-gradient(900px 700px at 20% 10%, rgba(88,213,255,.35), transparent 60%),
+        radial-gradient(900px 700px at 85% 90%, rgba(0,170,255,.28), transparent 62%),
+        linear-gradient(180deg, #07121f 0%, #061a2e 35%, #042640 70%, #032034 100%);
+    }
+
+    /* subtle moving “water” */
+    body::before{
+      content:"";
+      position:fixed; inset:-20%;
+      background:
+        repeating-linear-gradient(
+          105deg,
+          rgba(255,255,255,.06) 0px,
+          rgba(255,255,255,.06) 2px,
+          transparent 2px,
+          transparent 16px
+        );
+      filter: blur(1px);
+      opacity:.28;
+      transform: rotate(6deg);
+      animation: drift 16s linear infinite;
+      pointer-events:none;
+    }
+    @keyframes drift{
+      0%{ transform: translate3d(-4%, -2%, 0) rotate(6deg); }
+      100%{ transform: translate3d(4%, 2%, 0) rotate(6deg); }
+    }
+
+    .wrap{
+      min-height:100%;
+      display:grid;
+      place-items:center;
+      padding: clamp(18px, 4vw, 48px);
+    }
+
+    .card{
+      width:min(980px, 94vw);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      background: linear-gradient(180deg, var(--glass), var(--glass2));
+      backdrop-filter: blur(12px);
+      box-shadow: 0 24px 80px rgba(0,0,0,.45);
+      overflow:hidden;
+    }
+
+    .top{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-end;
+      padding: 22px 22px 14px 22px;
+      gap: 18px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+    }
+
+    h1{
+      margin:0;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-size: clamp(22px, 3vw, 34px);
+      line-height:1.05;
+    }
+
+    .tag{
+      margin-top:8px;
+      font-size: 12px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .status{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.62);
+      text-align:right;
+      white-space:nowrap;
+    }
+
+    .mid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 18px;
+      padding: 18px 22px 22px 22px;
+    }
+
+    @media (max-width: 900px){
+      .mid{ grid-template-columns: 1fr; }
+      .status{ text-align:left; }
+    }
+
+    .controls{
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius);
+      padding: 16px;
+      background: rgba(255,255,255,.04);
+    }
+
+    label{
+      display:block;
+      font-size: 12px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.72);
+      margin-bottom: 10px;
+    }
+
+    .row{
+      display:flex;
+      gap: 12px;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+
+    #charInput{
+      flex: 1 1 220px;
+      height: 46px;
+      padding: 0 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(0,0,0,.16);
+      color: var(--ink);
+      font-size: 18px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      outline: none;
+    }
+    #charInput:focus{
+      border-color: rgba(88,213,255,.6);
+      box-shadow: 0 0 0 3px rgba(88,213,255,.18);
+    }
+
+    #submitButton{
+      height: 46px;
+      padding: 0 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(88,213,255,.55);
+      background: rgba(88,213,255,.12);
+      color: rgba(255,255,255,.92);
+      font-size: 12px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      cursor:pointer;
+      transition: transform 180ms var(--ease), background 180ms var(--ease), border-color 180ms var(--ease);
+      white-space:nowrap;
+    }
+    #submitButton:hover{ transform: translateY(-1px); background: rgba(88,213,255,.18); border-color: rgba(88,213,255,.75); }
+    #submitButton:active{ transform: translateY(0); }
+
+    .hint{
+      margin-top: 12px;
+      font-size: 12px;
+      color: rgba(255,255,255,.62);
+      line-height: 1.4;
+    }
+
+    .result{
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.04);
+      padding: 16px;
+      min-height: 240px;
+    }
+
+    .name{
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      font-size: 18px;
+      margin: 0 0 10px 0;
+    }
+
+    #displayedImage{
+      display:none; /* mandatory */
+      width:100%;
+      max-height: 56vh;
+      object-fit: cover;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.20);
+    }
+
+    .caption{
+      margin-top: 10px;
+      font-size: 12px;
+      color: rgba(255,255,255,.62);
+      letter-spacing: .08em;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <main class="card">
+      <header class="top">
+        <div>
+          <h1>Meet a Marine animal.</h1>
+          <div class="tag">A–Z ocean index</div>
+        </div>
+        <div class="status" id="status" aria-live="polite">Aryan.V</div>
+      </header>
+
+      <section class="mid">
+        <div class="controls">
+          <label for="charInput">One letter (A–Z)</label>
+          <div class="row">
+            <input id="charInput" type="text" maxlength="1" autocomplete="off" inputmode="text" />
+            <button id="submitButton" type="button">Dive</button>
+          </div>
+          <div class="hint">
+            Dive as deep as you need.
+            
+          </div>
+        </div>
+
+        <div class="result">
+          <p class="name" id="animalName">—</p>
+          <img id="displayedImage" src="" alt="" />
+          <div class="caption" id="caption">Enter a letter to reveal an animal.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+  <script>
+
+    const animals = [
+      { letter:"A", name:"Angelfish",    src:"img/a.jpg" },
+      { letter:"B", name:"Blue Whale",   src:"img/b.jpg" },
+      { letter:"C", name:"Clownfish",    src:"img/c.jpg" },
+      { letter:"D", name:"Dolphin",      src:"img/d.jpg" },
+      { letter:"E", name:"Eel",          src:"img/e.jpg" },
+      { letter:"F", name:"Flying Fish",  src:"img/f.jpg" },
+      { letter:"G", name:"Giant Clam",   src:"img/g.jpg" },
+      { letter:"H", name:"Hammerhead",   src:"img/h.jpg" },
+      { letter:"I", name:"Iguana (Marine)", src:"img/i.jpg" },
+      { letter:"J", name:"Jellyfish",    src:"img/j.jpg" },
+      { letter:"K", name:"Krill",        src:"img/k.jpg" },
+      { letter:"L", name:"Lionfish",     src:"img/l.jpg" },
+      { letter:"M", name:"Manta Ray",    src:"img/m.jpg" },
+      { letter:"N", name:"Nautilus",     src:"img/n.jpg" },
+      { letter:"O", name:"Octopus",      src:"img/o.jpg" },
+      { letter:"P", name:"Pufferfish",   src:"img/p.jpg" },
+      { letter:"Q", name:"Queen Conch",  src:"img/q.jpg" },
+      { letter:"R", name:"Reef Shark",   src:"img/r.jpg" },
+      { letter:"S", name:"Seahorse",     src:"img/s.jpg" },
+      { letter:"T", name:"Sea Turtle",   src:"img/t.jpg" },
+      { letter:"U", name:"Urchin",       src:"img/u.jpg" },
+      { letter:"V", name:"Vampire Squid",src:"img/v.jpg" },
+      { letter:"W", name:"Wobegong",     src:"img/w.jpg" },
+      { letter:"X", name:"X-ray Tetra",  src:"img/x.jpg" },
+      { letter:"Y", name:"Yellow Tang",  src:"img/y.jpg" },
+      { letter:"Z", name:"Zooplankton",  src:"img/z.jpg" }
+    ];
+
+    const fallback = "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExcmtkdnJhMXY4Njd1cXR3MTM3MW1nMzZ1NXNhNHlhOHA0MWF2dDUzdyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/13dRJkj5wgKq9q/giphy.gif";
+
+    const inputEl = document.getElementById("charInput");
+    const buttonEl = document.getElementById("submitButton");
+    const imgEl = document.getElementById("displayedImage");
+    const statusEl = document.getElementById("STATE");
+    const nameEl = document.getElementById("animalName");
+    const capEl = document.getElementById("caption");
+
+    function show(letter){
+      const code = letter.charCodeAt(0) - 65;
+      if(code >= 0 && code < 26){
+        const a = animals[code];
+        nameEl.textContent = `${a.letter} — ${a.name}`;
+        imgEl.src = a.src;
+        imgEl.alt = `Photo of ${a.name}`;
+        imgEl.style.display = "block";
+        statusEl.textContent = `revealed ${a.letter}`;
+        capEl.textContent = "Swap images in /img to personalize your sea index.";
+      }else{
+        nameEl.textContent = "—";
+        imgEl.src = fallback;
+        imgEl.alt = "Fallback image";
+        imgEl.style.display = "block";
+        statusEl.textContent = "STATE: enter A–Z";
+        capEl.textContent = "Try a single letter from A to Z.";
+      }
+    }
+
+    function handle(){
+      const raw = (inputEl.value || "").trim().toUpperCase();
+      if(!raw){ statusEl.textContent = "STATE: waiting"; return; }
+      show(raw[0]);
+    }
+
+    buttonEl.addEventListener("click", handle);
+    inputEl.addEventListener("keydown", (e) => {
+      if(e.key === "Enter") handle();
+    });
+  </script>
+</body>
+</html>
